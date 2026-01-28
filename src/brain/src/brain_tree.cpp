@@ -28,18 +28,18 @@ void BrainTree::init()
     BehaviorTreeFactory factory;
 
     // Action Nodes
-    REGISTER_BUILDER(RobotFindBall)
-    REGISTER_BUILDER(Chase)
-    REGISTER_BUILDER(SimpleChase)
-    REGISTER_BUILDER(Adjust)
-    REGISTER_BUILDER(Kick)
-    REGISTER_BUILDER(StandStill)
-    REGISTER_BUILDER(CalcKickDir)
-    REGISTER_BUILDER(StrikerDecide)
-    REGISTER_BUILDER(CamTrackBall)
-    REGISTER_BUILDER(CamFindBall)
-    REGISTER_BUILDER(CamFastScan)
-    REGISTER_BUILDER(CamScanField)
+    REGISTER_BUILDER(RobotFindBall)       // 로봇 본체를 회전시켜 공 찾기
+    REGISTER_BUILDER(Chase)               // 킥 방향 고려한 목표 위치로 이동 (직선/원형 경로)
+    REGISTER_BUILDER(SimpleChase)         // 공을 향해 단순하게 접근
+    REGISTER_BUILDER(Adjust)              // 킥 방향 정렬 위해 공 주위 원형 이동
+    REGISTER_BUILDER(Kick)                // 공 차기 동작 수행
+    REGISTER_BUILDER(StandStill)          // 지정된 시간 동안 정지
+    REGISTER_BUILDER(CalcKickDir)         // 킥 방향 계산 (shoot/cross/block)
+    REGISTER_BUILDER(StrikerDecide)       // 스트라이커 행동 결정 (find/chase/adjust/kick/assist)
+    REGISTER_BUILDER(CamTrackBall)        // 공이 카메라 중심에 오도록 머리 실시간 조정
+    REGISTER_BUILDER(CamFindBall)         // 6개 위치 순회하며 공 탐색 (머리만)
+    REGISTER_BUILDER(CamFastScan)         // 빠른 속도로 카메라 스캔
+    REGISTER_BUILDER(CamScanField)        // 필드 전체를 스캔하도록 카메라 이동
     // REGISTER_BUILDER(SelfLocate)
     // REGISTER_BUILDER(SelfLocateEnterField)
     // REGISTER_BUILDER(SelfLocate1M)
@@ -48,28 +48,28 @@ void BrainTree::init()
     // REGISTER_BUILDER(SelfLocateLT)
     // REGISTER_BUILDER(SelfLocatePT)
     // REGISTER_BUILDER(SelfLocate2X)
-    REGISTER_BUILDER(SetVelocity)
-    REGISTER_BUILDER(StepOnSpot)
-    REGISTER_BUILDER(GoToFreekickPosition)
-    REGISTER_BUILDER(GoToReadyPosition)
-    REGISTER_BUILDER(GoToGoalBlockingPosition)
-    REGISTER_BUILDER(TurnOnSpot)
-    REGISTER_BUILDER(MoveToPoseOnField)
-    REGISTER_BUILDER(GoBackInField)
-    REGISTER_BUILDER(GoalieDecide)
-    REGISTER_BUILDER(WaveHand)
-    REGISTER_BUILDER(MoveHead)
-    REGISTER_BUILDER(CheckAndStandUp)
-    REGISTER_BUILDER(Assist)
+    REGISTER_BUILDER(SetVelocity)                // 로봇 속도 직접 설정 (vx, vy, vtheta)
+    REGISTER_BUILDER(StepOnSpot)                 // 제자리에서 작은 랜덤 스텝
+    REGISTER_BUILDER(GoToFreekickPosition)       // 프리킥 위치로 이동 (공격/수비 측 구분)
+    REGISTER_BUILDER(GoToReadyPosition)          // 게임 시작 준비 위치로 이동
+    REGISTER_BUILDER(GoToGoalBlockingPosition)   // 골문 막기 위한 위치로 이동
+    REGISTER_BUILDER(TurnOnSpot)                 // 제자리에서 지정 각도만큼 회전
+    REGISTER_BUILDER(MoveToPoseOnField)          // 필드 상의 특정 포즈(x,y,theta)로 이동
+    REGISTER_BUILDER(GoBackInField)              // 필드 경계 밖일 때 안으로 복귀
+    REGISTER_BUILDER(GoalieDecide)               // 골키퍼 행동 결정 (find/retreat/chase/kick/adjust)
+    REGISTER_BUILDER(WaveHand)                   // 손 흔들기 동작 (시작/정지)
+    REGISTER_BUILDER(MoveHead)                   // 머리를 지정된 pitch, yaw로 이동
+    REGISTER_BUILDER(CheckAndStandUp)            // 넘어졌는지 확인하고 일어서기 시도
+    REGISTER_BUILDER(Assist)                     // 보조 스트라이커로서 지원 위치로 이동
 
     // 注册 Locator 相关的节点
     brain->registerLocatorNodes(factory);
 
     // Action Nodes for debug
-    REGISTER_BUILDER(CalibrateOdom)
-    REGISTER_BUILDER(PrintMsg)
-    REGISTER_BUILDER(PlaySound)
-    REGISTER_BUILDER(Speak)
+    REGISTER_BUILDER(CalibrateOdom)   // 오도메트리 위치 보정
+    REGISTER_BUILDER(PrintMsg)        // 콘솔에 메시지 출력 (디버그용)
+    REGISTER_BUILDER(PlaySound)       // 사운드 파일 재생
+    REGISTER_BUILDER(Speak)           // TTS로 텍스트 음성 출력
 
     factory.registerBehaviorTreeFromFile(brain->config->treeFilePath);
     tree = factory.createTree("MainTree");
@@ -80,7 +80,7 @@ void BrainTree::init()
 
 void BrainTree::initEntry()
 {
-    setEntry<string>("player_role", brain->config->playerRole);
+    setEntry<string>("player_role", brain->config->playerRole); // xml에서 읽은 역할 저장
     setEntry<bool>("ball_location_known", false);
     setEntry<bool>("tm_ball_pos_reliable", false);
     setEntry<bool>("ball_out", false);
@@ -91,7 +91,7 @@ void BrainTree::initEntry()
     setEntry<double>("ball_range", 0);
 
     setEntry<bool>("gamecontroller_isKickOff", true);
-    setEntry<string>("gc_game_state", "");
+    setEntry<string>("gc_game_state", ""); // INITIAL, READY, SET, PLAY, END
     setEntry<string>("gc_game_sub_state_type", "NONE");
     setEntry<string>("gc_game_sub_state", "");
     setEntry<bool>("gc_is_kickoff_side", false);
@@ -151,7 +151,7 @@ NodeStatus StepOnSpot::tick()
 NodeStatus CamTrackBall::tick()
 {
     double pitch, yaw, ballX, ballY, deltaX, deltaY;
-    const double pixToleranceX = brain->config->camPixX * 3 / 10.; // 球距离视野中心的像素差小于这个容差, 则认为在视野中心了.
+    const double pixToleranceX = brain->config->camPixX * 3 / 10.; // 球距离视野中心的像素差小于这个容差, 则认为在视野中心了, 구의 시야 중심으로부터의 화소차가 이 허용 오차보다 작으면 시야 중심에 있는 것으로 간주
     const double pixToleranceY = brain->config->camPixY * 3 / 10.;
     const double xCenter = brain->config->camPixX / 2;
     const double yCenter = brain->config->camPixY / 2; 
@@ -175,26 +175,26 @@ NodeStatus CamTrackBall::tick()
 
     };
 
-    bool iSeeBall = brain->data->ballDetected;
-    bool iKnowBallPos = brain->tree->getEntry<bool>("ball_location_known");
-    bool tmBallPosReliable = brain->tree->getEntry<bool>("tm_ball_pos_reliable");
-    if (!(iKnowBallPos || tmBallPosReliable))
-        return NodeStatus::SUCCESS;
+    bool iSeeBall = brain->data->ballDetected; // false
+    bool iKnowBallPos = brain->tree->getEntry<bool>("ball_location_known"); // 공 위치 추정
+    bool tmBallPosReliable = brain->tree->getEntry<bool>("tm_ball_pos_reliable"); // 전송받은 공 위치 신뢰도
+    if (!(iKnowBallPos || tmBallPosReliable)) // 공 위치도 모르고 신뢰도 안가면 아무것도 안함 (노드 작동 안하니 성공)
+        return NodeStatus::SUCCESS; // 공 위치를 알거나 전달받은 공 위치 신뢰를 해야 해당 부분 진행됨
 
-    if (!iSeeBall)
+    if (!iSeeBall) // 공이 보이지는 않는 상황
     { 
-        if (iKnowBallPos) {
+        if (iKnowBallPos) { // 공 위치를 아는 상황이면 해당 위치로 고개 돌리기
             pitch = brain->data->ball.pitchToRobot;
             yaw = brain->data->ball.yawToRobot;
-        } else if (tmBallPosReliable) {
+        } else if (tmBallPosReliable) { // 전달받은 공 위치가 신뢰가면 해당 위치로 고개 돌리기
             pitch = brain->data->tmBall.pitchToRobot;
             yaw = brain->data->tmBall.yawToRobot;
-        } else {
+        } else { // 아무것도 못하는 상황
             log("reached impossible condition");
         }
         logTrackingBox(0x000000FF, "ball not detected"); 
     }
-    else {      
+    else { // 공이 보이는 상황     
         ballX = mean(brain->data->ball.boundingBox.xmax, brain->data->ball.boundingBox.xmin);
         ballY = mean(brain->data->ball.boundingBox.ymax, brain->data->ball.boundingBox.ymin);
         deltaX = ballX - xCenter;
@@ -393,9 +393,9 @@ NodeStatus Chase::tick()
     return NodeStatus::SUCCESS;
 }
 
-NodeStatus SimpleChase::tick()
+NodeStatus SimpleChase::tick() // 공 따라 이동하기(로봇이 이동)
 {
-    double stopDist, stopAngle, vyLimit, vxLimit;
+    double stopDist, stopAngle, vyLimit, vxLimit; // Chase 노드에 전달한 파라미터 전달된거 받아옴
     getInput("stop_dist", stopDist);
     getInput("stop_angle", stopAngle);
     getInput("vx_limit", vxLimit);
@@ -880,7 +880,7 @@ NodeStatus StrikerDecide::tick() {
     timeLastTick = now;
     lastDeltaDir = deltaDir;
 
-    string newDecision;
+    string newDecision; // 동작 결정 (여기에 따라 Chase, Adjust, Kick, Assist 등 결정)
     auto color = 0xFFFFFFFF; 
     bool iKnowBallPos = brain->tree->getEntry<bool>("ball_location_known");
     bool tmBallPosReliable = brain->tree->getEntry<bool>("tm_ball_pos_reliable");
@@ -1318,7 +1318,7 @@ NodeStatus GoToReadyPosition::tick()
     double longRangeThreshold = 1.0;
     double turnThreshold = 0.4;
     double vxLimit, vyLimit;
-    getInput("vx_limit", vxLimit);
+    getInput("vx_limit", vxLimit); // xml에서 지정된 vx_limit 값이 여기로 옴
     getInput("vy_limit", vyLimit);
     if (brain->distToBorder() > - 1.0) { 
         vxLimit = 0.5;
@@ -1357,6 +1357,7 @@ NodeStatus GoToReadyPosition::tick()
         ttheta = 0;
     }
 
+    // 받은 값 사용
     brain->client->moveToPoseOnField2(tx, ty, ttheta, longRangeThreshold, turnThreshold, vxLimit, vyLimit, vthetaLimit, distTolerance / 1.5, distTolerance / 1.5, thetaTolerance, avoidObstacle);
     return NodeStatus::SUCCESS;
 }

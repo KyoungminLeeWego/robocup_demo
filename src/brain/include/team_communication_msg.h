@@ -11,13 +11,13 @@ struct TeamCommunicationMsg
     int teamId;
     int playerId;
     int playerRole; // 1: striker, 2: goal_keeper, 3: unknown
-    bool isAlive; // 是否在场上, 且没有在罚时中
-    bool isLead; // 是否在控球状态
+    bool isAlive; // 是否在场上, 且没有在罚时中, 경기 참여중인지(패널티 아님)
+    bool isLead; // 是否在控球状态, 내가 공을 컨트롤 하는지
     bool ballDetected;
     bool ballLocationKnown;
     double ballConfidence;
     double ballRange;
-    double cost; // 计算从当前状态到能踢到球的成本
+    double cost; // 计算从当前状态到能踢到球的成本, 공 까지 가는 데 드는 비용
     Point ballPosToField;
     Pose2D robotPoseToField;
     double kickDir;

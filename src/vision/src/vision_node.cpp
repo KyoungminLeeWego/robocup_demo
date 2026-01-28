@@ -448,6 +448,7 @@ void VisionNode::ProcessData(SyncedDataBlock &synced_data, vision_interface::msg
         count++;
     }
 
+    // publish ball position
     vision_interface::msg::Ball ball_msg;
     ball_msg.header = detection_msg.header;
     ball_msg.confidence = 0;

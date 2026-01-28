@@ -302,11 +302,11 @@ void Brain::tick()
     playSoundForFun();
     updateLogFile();
     
-    updateMemory();
-    handleSpecialStates();
-    handleCooperation();
+    updateMemory(); // 센서 데이터 업데이트
+    handleSpecialStates(); // 특수 상태 처리
+    handleCooperation(); // 협력 로직
 
-    tree->tick();
+    tree->tick(); // behavior tree 실행
 }
 
 void Brain::handleSpecialStates() {
@@ -568,7 +568,7 @@ void Brain::handleCooperation() {
         && gcAliveCount == numOfPlayers
     ) {
        
-        tree->setEntry<string>("player_role", config->playerRole);
+        tree->setEntry<string>("player_role", config->playerRole); // ready 상태에서 모든 팀원이 필드에 있으면 초기 역할로 복귀
         log_(format("all teammates on field. Back to initial role: %s", config->playerRole.c_str()));
     }
 
@@ -1132,7 +1132,7 @@ void Brain::joystickCallback(const booster_interface::msg::RemoteControllerState
             );
         }
 
-        // 用于控制切换不同的状态
+        // 用于控制切换不同的状态, 상태 전환 제어에 사용
         if (joy.x)
         {
             tree->setEntry<int>("control_state", 1);
@@ -1206,15 +1206,15 @@ void Brain::gameControlCallback(const game_controller_interface::msg::GameContro
     // 处理比赛的一级状态
     auto lastGameState = tree->getEntry<string>("gc_game_state"); // 比赛的一级状态
     vector<string> gameStateMap = {
-        "INITIAL", // 初始化状态, 球员在场外准备
-        "READY",   // 准备状态, 球员进场, 并走到自己的始发位置
-        "SET",     // 停止动作, 等待裁判机发出开始比赛的指令
-        "PLAY",    // 正常比赛
-        "END"      // 比赛结束
+        "INITIAL", // 初始化状态, 球员在场外准备, 초기화 상태, 선수 장외 준비
+        "READY",   // 准备状态, 球员进场, 并走到自己的始发位置, 준비상태, 선수 입장, 출발 위치로 이동
+        "SET",     // 停止动作, 等待裁判机发出开始比赛的指令, 동작 중지, 심판의 시작 신호 대기
+        "PLAY",    // 正常比赛, 정상 경기
+        "END"      // 比赛结束, 경기 종료
     };
     string gameState = gameStateMap[static_cast<int>(msg.state)];
-    tree->setEntry<string>("gc_game_state", gameState);
-    bool isKickOffSide = (msg.kick_off_team == config->teamId); // 我方是否是开球方
+    tree->setEntry<string>("gc_game_state", gameState); // 상태 업데이트
+    bool isKickOffSide = (msg.kick_off_team == config->teamId); // 我方是否是开球方, 우리 팀이 킥오프 측인지 여부
     tree->setEntry<bool>("gc_is_kickoff_side", isKickOffSide);
 
     // 处理比赛的二级状态

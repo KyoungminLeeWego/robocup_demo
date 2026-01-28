@@ -1,7 +1,7 @@
 #pragma once
 
 #include <tuple>
-#include <behaviortree_cpp/behavior_tree.h>
+#include <behaviortree_cpp/behavior_tree.h> // BT 관련 설정
 #include <behaviortree_cpp/bt_factory.h>
 #include <algorithm>
 
@@ -117,7 +117,7 @@ private:
     Brain *brain;
 };
 
-
+// 공 추적 
 class CamTrackBall : public SyncActionNode
 {
 public:
@@ -133,7 +133,7 @@ private:
     Brain *brain;
 };
 
-
+// 공 찾기 노드
 class CamFindBall : public SyncActionNode
 {
 public:

@@ -1,4 +1,5 @@
 <!-- 正式比赛专用 -->
+<!-- 본선 전용 -->
 
 <root BTCPP_format="4">
     <include path="./subtrees/subtree_cam_find_and_track_ball.xml" />
@@ -19,6 +20,7 @@
                </Sequence>
             </ReactiveSequence>
 
+            <!-- name="픽업이 필요할 때 먼저 입장 위치로 이동한 후 LT + A를 눌러 위치를 조정하고, 몇 초를 기다린 후 LT + B를 눌러 계속 진행하십시오" -->
             <ReactiveSequence _while="control_state==2" name="需要 pickup 时， 先走到进场位置， 然后按下 LT + A, 重新校准定位, 等待数秒后, 按 LT + B 继续比赛">
                 <Speak text="locate" />
                 <CamScanField  _while="!odom_calibrated"/>
@@ -27,6 +29,7 @@
 
             </ReactiveSequence>
 
+            <!-- name="패키지 정책 제어 스위치, 3은 핸들 LT+B 상태, 2는 LT+A, 1은 LT+X" -->
             <ReactiveSequence _while="control_state==3 && (!go_manual)" name="包一层用于控制策略的开关, 3 为手柄 LT+B 的状态, 2 为 LT+A, 1 为 LT+X">
                 <Speak text="auto" />
                 <SubTree ID="AutoGetUpAndLocate" _autoremap="true" />
